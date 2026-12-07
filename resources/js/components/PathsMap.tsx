@@ -7,8 +7,8 @@ export type MapConfig = { key: string; map_id: string };
 export type PathsMapProps = { paths: PuzzlePaths; config: MapConfig };
 
 const ACCENT = '#059669'; // emerald-600, as used for wins and buttons
-// Muted, and clear of the accent green and the answer's red, so other players read as background.
-const OTHERS_PALETTE = ['#6b7fa8', '#a07aa8', '#b89060', '#6f9a9e', '#b07a85', '#8a8f5c'];
+// Clear of the accent green and the answer's red, so yours and the target stay distinct.
+const OTHERS_PALETTE = ['#2563eb', '#9333ea', '#ea580c', '#db2777', '#0891b2', '#ca8a04'];
 const GUESS_RADIUS = 13; // 24px marker plus its white ring
 const TARGET_RADIUS = 19;
 const MAX_FIT_ZOOM = 16; // a one-guess win would otherwise zoom right in
@@ -28,6 +28,16 @@ export async function loadGoogleMaps(config: MapConfig): Promise<void> {
 /** Advanced markers sit above their position; this centres them on it, plus any nudge. */
 function place(el: HTMLElement, dx = 0, dy = 0): void {
     el.style.transform = `translate(${dx}px, calc(50% + ${dy}px))`;
+}
+
+// Smaller than yours, in the colour of that player's line.
+function otherPin(n: number, color: string): HTMLElement {
+    const el = document.createElement('div');
+    el.className = 'flex size-4 items-center justify-center rounded-full text-[9px] leading-none font-bold text-white ring-1 ring-white';
+    el.style.backgroundColor = color;
+    el.textContent = String(n);
+    place(el);
+    return el;
 }
 
 function guessPin(n: number): HTMLElement {
@@ -67,8 +77,7 @@ export default function PathsMap({ paths, config }: PathsMapProps) {
         const won = mine.length > 0 && mine[mine.length - 1].lat === answer.lat && mine[mine.length - 1].lng === answer.lng;
 
         const lines = [
-            // Other players: thin, faint and inert underneath. Nothing to click or hover, nothing that
-            // hints at who drew them.
+            // Other players underneath. Nothing to click or hover, nothing that hints at who drew them.
             ...others.map(
                 (path, i) =>
                     new google.maps.Polyline({
@@ -76,15 +85,32 @@ export default function PathsMap({ paths, config }: PathsMapProps) {
                         path: path.map(([lat, lng]) => ({ lat, lng })),
                         clickable: false,
                         strokeColor: OTHERS_PALETTE[i % OTHERS_PALETTE.length],
-                        strokeWeight: 2,
-                        strokeOpacity: 0.55,
+                        strokeWeight: 3,
+                        strokeOpacity: 0.9,
                         zIndex: 1,
                     }),
             ),
             // Yours on top. A white casing keeps it readable over busy streets and other paths.
-            new google.maps.Polyline({ map, path: line, clickable: false, strokeColor: '#fff', strokeWeight: 8, strokeOpacity: 0.9, zIndex: 10 }),
-            new google.maps.Polyline({ map, path: line, clickable: false, strokeColor: ACCENT, strokeWeight: 4, strokeOpacity: 1, zIndex: 11 }),
+            new google.maps.Polyline({ map, path: line, clickable: false, strokeColor: '#fff', strokeWeight: 9, strokeOpacity: 0.95, zIndex: 10 }),
+            new google.maps.Polyline({ map, path: line, clickable: false, strokeColor: ACCENT, strokeWeight: 5, strokeOpacity: 1, zIndex: 11 }),
         ];
+
+        // Their guess numbers, with no title or click. A solved path's last point is the answer,
+        // already marked by the bullseye, so it gets no number.
+        const othersMarkers = others.flatMap((path, i) =>
+            path
+                .map(([lat, lng], n) => ({ lat, lng, n: n + 1 }))
+                .filter((p, n) => !(n === path.length - 1 && p.lat === answer.lat && p.lng === answer.lng))
+                .map(
+                    (p) =>
+                        new google.maps.marker.AdvancedMarkerElement({
+                            map,
+                            position: { lat: p.lat, lng: p.lng },
+                            content: otherPin(p.n, OTHERS_PALETTE[i % OTHERS_PALETTE.length]),
+                            zIndex: 2,
+                        }),
+                ),
+        );
 
         const target = new google.maps.marker.AdvancedMarkerElement({
             map,
@@ -139,7 +165,7 @@ export default function PathsMap({ paths, config }: PathsMapProps) {
         return () => {
             idle.remove();
             lines.forEach((l) => l.setMap(null));
-            [target, ...guesses].forEach((m) => (m.map = null));
+            [target, ...guesses, ...othersMarkers].forEach((m) => (m.map = null));
         };
     }, [paths, config]);
 
@@ -162,7 +188,7 @@ export default function PathsMap({ paths, config }: PathsMapProps) {
                     <span className="flex items-center gap-1.5">
                         <svg aria-hidden="true" viewBox="0 0 20 12" className="h-3 w-5">
                             {OTHERS_PALETTE.slice(0, 3).map((color, i) => (
-                                <line key={color} x1="0" y1={2 + i * 4} x2="20" y2={2 + i * 4} stroke={color} strokeWidth="1.5" strokeOpacity="0.8" />
+                                <line key={color} x1="0" y1={2 + i * 4} x2="20" y2={2 + i * 4} stroke={color} strokeWidth="2" />
                             ))}
                         </svg>
                         Other players today
