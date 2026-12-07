@@ -24,7 +24,7 @@ class PuzzlePathsTest extends TestCase
         parent::setUp();
 
         config(['streetle.game.first_puzzle_date' => now('Europe/London')->toDateString()]);
-        config(['streetle.paths' => ['others_cap' => 30, 'others_min' => 3, 'cache_seconds' => 300]]);
+        config(['streetle.paths' => ['others_cap' => 30, 'min_games' => 3, 'cache_seconds' => 300]]);
 
         foreach (range(0, 8) as $i) {
             $name = chr(65 + $i).'name Road';
@@ -198,10 +198,20 @@ class PuzzlePathsTest extends TestCase
 
     public function test_others_are_empty_below_the_minimum(): void
     {
-        $this->otherWins(2);
+        // Two finished games today, mine included: one short of the minimum of 3.
+        $this->otherWins(1);
         $this->winMyGame();
 
         $this->paths()->assertOk()->assertJsonPath('others', []);
+    }
+
+    public function test_the_minimum_counts_my_own_game(): void
+    {
+        // Three finished games today, mine included: enough to show the other two.
+        $this->otherWins(2);
+        $this->winMyGame();
+
+        $this->paths()->assertOk()->assertJsonCount(2, 'others');
     }
 
     public function test_others_are_capped(): void
@@ -215,7 +225,7 @@ class PuzzlePathsTest extends TestCase
 
     public function test_my_game_is_excluded_even_when_it_lands_in_the_cached_sample(): void
     {
-        // Cap 3, min 3, exactly 3 others: the sample of cap + 1 holds every game, mine included.
+        // Cap 3, exactly 3 others: the sample of cap + 1 holds every game, mine included.
         config(['streetle.paths.others_cap' => 3]);
         $this->otherWins(3);
         $this->winMyGame();

@@ -42,7 +42,7 @@ class GuessPaths
 
     /**
      * Other finished games' paths as bare [lat, lng] lists: nothing that identifies
-     * a game or player. Empty when too few others have played for anonymity.
+     * a game or player. Empty when too few games have been finished for anonymity.
      *
      * @return list<list<array{0: float, 1: float}>>
      */
@@ -52,7 +52,8 @@ class GuessPaths
 
         $others = collect($this->sample($puzzle))->except($exclude->id);
 
-        if ($others->count() < $config['others_min']) {
+        // The minimum counts the requester's own game, which is always finished by now.
+        if ($others->count() + 1 < $config['min_games']) {
             return [];
         }
 
