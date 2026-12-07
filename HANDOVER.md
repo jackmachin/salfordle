@@ -1,6 +1,6 @@
 # Streetle: Project Handover
 
-A daily "-dle" game: guess a Salford street from a static Street View image. Closer to Squirdle than GeoGuessr: text/autocomplete guessing, no map. Each wrong guess eliminates candidates via categorical filters.
+A daily "-dle" game: guess a Salford street from a static Street View image. Closer to Squirdle than GeoGuessr: text/autocomplete guessing, no map while playing (the endgame screen shows one: your guesses as a numbered route to the answer, plus other players' anonymous paths, from `GET /api/puzzles/{number}/paths`; Google Maps JavaScript API with its own browser key, `GOOGLE_MAPS_BROWSER_KEY` + `GOOGLE_MAPS_MAP_ID`). Each wrong guess eliminates candidates via categorical filters.
 
 ## Stack (decided)
 - **Backend**: Laravel API only (no Blade), JSON responses

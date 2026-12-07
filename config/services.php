@@ -40,6 +40,13 @@ return [
         // Only needed if the key is restricted by website (HTTP referrer) rather than server IP:
         // our calls come from the server, which otherwise sends no Referer. e.g. https://salfordle.co.uk/
         'referer' => env('GOOGLE_MAPS_REFERER') ?: null,
+
+        // The endgame map runs in the browser, so its key is public. Keep it a separate key,
+        // restricted by website and to the Maps JavaScript API only: never the key above,
+        // which would let anyone fetch Street View images around our daily cap.
+        'browser_key' => env('GOOGLE_MAPS_BROWSER_KEY') ?: null,
+        // Advanced markers need a Map ID (free, from Google Maps Platform > Map management).
+        'map_id' => env('GOOGLE_MAPS_MAP_ID') ?: null,
     ],
 
 ];

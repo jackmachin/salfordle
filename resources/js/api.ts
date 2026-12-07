@@ -46,7 +46,18 @@ export type GameState = {
     };
 };
 
-export type StreetOption = { id: number; name: string; district: string | null; postcodes: string[] };
+export type LatLng = [number, number];
+
+/** The endgame map's data. Only available once this player's game is over. */
+export type PuzzlePaths = {
+    answer: { name: string; lat: number; lng: number };
+    /** This player's guesses, in order, at each street's centre. */
+    mine: { guess_number: number; name: string; lat: number; lng: number }[];
+    /** Other players' anonymous paths. Empty when too few have played. */
+    others: LatLng[][];
+};
+
+export type StreetOption ={ id: number; name: string; district: string | null; postcodes: string[] };
 
 export class ApiError extends Error {
     constructor(
@@ -83,6 +94,8 @@ export const api = {
             method: 'POST',
             body: JSON.stringify({ street_id: streetId, puzzle }),
         }),
+
+    paths: (puzzle: number) => request<PuzzlePaths>(`/api/puzzles/${puzzle}/paths`),
 
     /** The image comes back as JSON with a message when it's unavailable (e.g. the daily cap). */
     async image(url: string): Promise<string> {

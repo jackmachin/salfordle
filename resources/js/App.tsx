@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, type GameState, type StreetOption } from './api';
+import EndgameMap from './components/EndgameMap';
 import GuessGrid from './components/GuessGrid';
 import Knowledge from './components/Knowledge';
 import PuzzleImage from './components/PuzzleImage';
@@ -111,7 +112,10 @@ export default function App() {
                             />
                         </>
                     ) : (
-                        <Result game={game} />
+                        <>
+                            <Result game={game} />
+                            <EndgameMap puzzle={game.puzzle.number} />
+                        </>
                     )}
                 </>
             )}

@@ -48,7 +48,11 @@ GOOGLE_MAPS_REFERER=https://salfordle.co.uk/   # only if the key is restricted b
 STREETLE_FIRST_PUZZLE_DATE=<launch day, YYYY-MM-DD>
 STREETLE_REQUIRE_REVIEW=false       # true once answers are being reviewed
 STREETLE_IMAGE_DAILY_CAP=330
+GOOGLE_MAPS_BROWSER_KEY=<key>       # endgame map: a SEPARATE key, see below
+GOOGLE_MAPS_MAP_ID=<map id>         # Google Maps Platform > Map management (JavaScript, raster or vector)
 ```
+
+The endgame map's key is sent to every browser, so it must not be `GOOGLE_MAPS_KEY`: that one would let anyone fetch Street View images around the daily cap. In Google Cloud, create a second key in the same project and restrict it to **Websites** (`https://salfordle.co.uk/*`, plus your dev host) and to the **Maps JavaScript API** only. Without both values set, the endgame screen just leaves the map out.
 
 ### 4. Tables and street data
 

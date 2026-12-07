@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Guess the Salford street from a Street View image. A new street every day.">
     <title>Salfordle</title>
+    <script type="application/json" id="map-config">@json(App\Support\BrowserMap::config())</script>
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/main.tsx'])
 </head>
