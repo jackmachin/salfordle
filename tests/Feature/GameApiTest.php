@@ -240,6 +240,19 @@ class GameApiTest extends TestCase
         Http::assertSent(fn (HttpRequest $r) => $r->header('Referer') === ['https://salfordle.co.uk/']);
     }
 
+    public function test_failed_image_fetches_do_not_use_up_the_daily_cap(): void
+    {
+        config(['streetle.image.daily_cap' => 1]);
+        Http::fakeSequence('maps.googleapis.com/*')
+            ->push('denied', 403)
+            ->push('denied', 403)
+            ->push('JPEGDATA', 200, ['Content-Type' => 'image/jpeg']);
+
+        $this->play('GET', '/api/puzzles/1/image')->assertStatus(502);
+        $this->play('GET', '/api/puzzles/1/image')->assertStatus(502);
+        $this->play('GET', '/api/puzzles/1/image')->assertOk();
+    }
+
     public function test_image_fetches_stop_at_the_daily_cap(): void
     {
         config(['streetle.image.daily_cap' => 1]);

@@ -46,6 +46,8 @@ class PuzzleImageController extends Controller
             ]);
 
         if (! $image->successful()) {
+            // Refused requests aren't billed, so they shouldn't use up the daily cap (e.g. while a key is misconfigured).
+            Cache::decrement($counter);
             Log::warning('Street View image fetch failed', ['status' => $image->status(), 'street_id' => $street->id]);
             abort(502, 'The Street View image is unavailable right now.');
         }
