@@ -96,6 +96,14 @@ return [
         'per_player_daily' => 20,
     ],
 
+    // Other players' guess paths on the endgame map.
+    'paths' => [
+        'others_cap' => 30,
+        // Fewer finished games than this and none are shown, so a lone path can't be picked out.
+        'others_min' => 3,
+        'cache_seconds' => 300,
+    ],
+
     'postcodes' => [
         'url' => 'https://api.postcodes.io/postcodes',
         'radius_metres' => 500,
